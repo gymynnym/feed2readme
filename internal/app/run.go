@@ -23,7 +23,8 @@ func Run(opts model.Options) error {
 
 	loghubPosts := feed.GetPosts(client, model.ProviderLogHub, cfg.Feed.LogHub, opts.Limit)
 	zennPosts := feed.GetPosts(client, model.ProviderZenn, cfg.Feed.Zenn, opts.Limit)
-	feedSection := markdown.BuildFeedSection(loghubPosts, zennPosts)
+	akukPosts := feed.GetPosts(client, model.ProviderAkuk, cfg.Feed.AkukLanguages, opts.Limit)
+	feedSection := markdown.BuildFeedSection(loghubPosts, zennPosts, akukPosts)
 
 	existingMarkdown, err := markdown.Read(opts.MarkdownPath)
 	if err != nil {

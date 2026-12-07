@@ -27,16 +27,16 @@ type rssItem struct {
 	PubDate string `xml:"pubDate"`
 }
 
-func GetPosts(client *http.Client, provider model.Provider, usernames []string, limit int) []model.Post {
+func GetPosts(client *http.Client, provider model.Provider, identifiers []string, limit int) []model.Post {
 	combined := make([]model.Post, 0)
 
-	for _, username := range usernames {
-		username = strings.TrimSpace(username)
-		if username == "" {
+	for _, identifier := range identifiers {
+		identifier = strings.TrimSpace(identifier)
+		if identifier == "" {
 			continue
 		}
 
-		url := provider.FeedURL(username)
+		url := provider.FeedURL(identifier)
 		feed, err := fetchRSSFeed(client, url)
 		if err != nil {
 			panic(fmt.Sprintf("failed to fetch feed: %v", err))

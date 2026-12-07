@@ -1,6 +1,6 @@
 # feed2readme
 
-`feed2readme` is a tool that appends the latest posts from RSS feeds to a Markdown file. It supports [LogHub](https://loghub.me/) and [Zenn](https://zenn.dev/) as providers.
+`feed2readme` appends the latest posts from RSS feeds to a Markdown file. It supports [LogHub](https://loghub.me/), [Zenn](https://zenn.dev/), and [blog.akuk.in](https://blog.akuk.in/).
 
 ## Quick Start
 
@@ -66,15 +66,16 @@ $ cd feed2readme
 $ go build -o feed2readme ./cmd/feed2readme
 ```
 
-### Configuration: `feed2readme.toml`
+### Configuration file `feed2readme.toml`
 
 ```toml
 [feed]
-loghub = ["gymynnym"]
-zenn = ["gymynnym"]
+loghub = ["username"]
+zenn = ["username"]
+blog.akuk.in = ["ko"]
 ```
 
-Set only username arrays for each provider.
+Set usernames for `loghub` and `zenn`. For `blog.akuk.in`, choose from `ko`, `ja`, and `en`. For example, `ko` fetches posts from `https://blog.akuk.in/ko/feed`. If you select multiple languages, `feed2readme` combines their posts into one table and applies `-l` to the whole table.
 
 ### Usage
 
@@ -92,19 +93,22 @@ $ feed2readme -c feed2readme.toml -m README.md -l 5
   - `<!-- FEED END -->`
 - If markers do not exist, a new feed block is appended at the end of the file.
 
-Example Markdown output:
+Example Markdown output
 
 ```markdown
 <!-- FEED START -->
 ## Latest Posts
 
-#### LogHub (한국어)
+|LogHub (Korean)|date|
+|:---|:---|
+|[Post title](https://loghub.me/.../articles/...)|**`YYYY-MM-DD`**|
 
-- [Foo](https://loghub.me/.../articles/...)
+|Zenn (日本語)|date|
+|:---|:---|
+|[Post title](https://zenn.dev/.../articles/...)|**`YYYY-MM-DD`**|
 
-#### Zenn (日本語)
-
-- [Bar](https://zenn.dev/.../articles/...)
-
+|blog.akuk.in|date|
+|:---|:---|
+|[Post title](https://blog.akuk.in/ko/posts/...)|**`YYYY-MM-DD`**|
 <!-- FEED END -->
 ```

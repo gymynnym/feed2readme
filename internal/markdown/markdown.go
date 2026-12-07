@@ -14,22 +14,24 @@ const (
 	feedEndMarker   = "<!-- FEED END -->"
 )
 
-func BuildFeedSection(loghubPosts, zennPosts []model.Post) []string {
+func BuildFeedSection(loghubPosts, zennPosts, akukPosts []model.Post) []string {
 	lines := make([]string, 0, 32)
 	lines = append(lines, feedStartMarker)
 
 	lines = append(lines, "## Latest Posts")
 
-	if len(loghubPosts) > 0 {
-		loghubTable := buildFeedTable(loghubPosts, model.ProviderLogHub)
-		lines = append(lines, "")
-		lines = append(lines, loghubTable)
+	feeds := []struct {
+		provider model.Provider
+		posts    []model.Post
+	}{
+		{model.ProviderLogHub, loghubPosts},
+		{model.ProviderZenn, zennPosts},
+		{model.ProviderAkuk, akukPosts},
 	}
-
-	if len(zennPosts) > 0 {
-		zennTable := buildFeedTable(zennPosts, model.ProviderZenn)
-		lines = append(lines, "")
-		lines = append(lines, zennTable)
+	for _, feed := range feeds {
+		if len(feed.posts) > 0 {
+			lines = append(lines, "", buildFeedTable(feed.posts, feed.provider))
+		}
 	}
 
 	lines = append(lines, feedEndMarker)
@@ -39,8 +41,11 @@ func BuildFeedSection(loghubPosts, zennPosts []model.Post) []string {
 func buildFeedTable(posts []model.Post, provider model.Provider) string {
 	lines := make([]string, 0, len(posts)+2)
 
-	heading := fmt.Sprintf("|%s (%s)|date|", provider.String(), provider.Language())
-	lines = append(lines, heading)
+	name := provider.String()
+	if language := provider.Language(); language != "" {
+		name = fmt.Sprintf("%s (%s)", name, language)
+	}
+	lines = append(lines, fmt.Sprintf("|%s|date|", name))
 	lines = append(lines, "|:---|:---|")
 
 	for _, post := range posts {
