@@ -5,15 +5,12 @@ import "fmt"
 type Provider int
 
 const (
-	ProviderLogHub Provider = iota
-	ProviderZenn
+	ProviderZenn Provider = iota
 	ProviderAkuk
 )
 
 func (p Provider) FeedURL(identifier string) string {
 	switch p {
-	case ProviderLogHub:
-		return fmt.Sprintf("https://loghub.me/%s/feed", identifier)
 	case ProviderZenn:
 		return fmt.Sprintf("https://zenn.dev/%s/feed", identifier)
 	case ProviderAkuk:
@@ -27,8 +24,6 @@ func (p Provider) FeedURL(identifier string) string {
 
 func (p Provider) Language() string {
 	switch p {
-	case ProviderLogHub:
-		return "Korean"
 	case ProviderZenn:
 		return "日本語"
 	case ProviderAkuk:
@@ -40,8 +35,6 @@ func (p Provider) Language() string {
 
 func (p Provider) String() string {
 	switch p {
-	case ProviderLogHub:
-		return "LogHub"
 	case ProviderZenn:
 		return "Zenn"
 	case ProviderAkuk:

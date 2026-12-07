@@ -1,12 +1,12 @@
 # feed2readme
 
-`feed2readme` appends the latest posts from RSS feeds to a Markdown file. It supports [LogHub](https://loghub.me/), [Zenn](https://zenn.dev/), and [blog.akuk.in](https://blog.akuk.in/).
+`feed2readme` appends the latest posts from RSS feeds to a Markdown file. It supports [Zenn](https://zenn.dev/) and [blog.akuk.in](https://blog.akuk.in/).
 
 ## Quick Start
 
 ```
 $ touch feed2readme.toml README.md
-$ echo -e "[feed]\nloghub = [\"gymynnym\"]\nzenn = [\"gymynnym\"]" > feed2readme.toml
+$ printf '[feed]\nblog.akuk.in = ["ko"]\n' > feed2readme.toml
 $ go install github.com/gymynnym/feed2readme/cmd/feed2readme@latest
 $ feed2readme
 ```
@@ -70,12 +70,11 @@ $ go build -o feed2readme ./cmd/feed2readme
 
 ```toml
 [feed]
-loghub = ["username"]
 zenn = ["username"]
 blog.akuk.in = ["ko"]
 ```
 
-Set usernames for `loghub` and `zenn`. For `blog.akuk.in`, choose from `ko`, `ja`, and `en`. For example, `ko` fetches posts from `https://blog.akuk.in/ko/feed`. If you select multiple languages, `feed2readme` combines their posts into one table and applies `-l` to the whole table.
+Set usernames for `zenn`. For `blog.akuk.in`, choose from `ko`, `ja`, and `en`. For example, `ko` fetches posts from `https://blog.akuk.in/ko/feed`. If you select multiple languages, `feed2readme` combines their posts into one table and applies `-l` to the whole table.
 
 ### Usage
 
@@ -98,10 +97,6 @@ Example Markdown output
 ```markdown
 <!-- FEED START -->
 ## Latest Posts
-
-|LogHub (Korean)|date|
-|:---|:---|
-|[Post title](https://loghub.me/.../articles/...)|**`YYYY-MM-DD`**|
 
 |Zenn (日本語)|date|
 |:---|:---|

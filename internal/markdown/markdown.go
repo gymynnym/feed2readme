@@ -14,7 +14,7 @@ const (
 	feedEndMarker   = "<!-- FEED END -->"
 )
 
-func BuildFeedSection(loghubPosts, zennPosts, akukPosts []model.Post) []string {
+func BuildFeedSection(zennPosts, akukPosts []model.Post) []string {
 	lines := make([]string, 0, 32)
 	lines = append(lines, feedStartMarker)
 
@@ -24,7 +24,6 @@ func BuildFeedSection(loghubPosts, zennPosts, akukPosts []model.Post) []string {
 		provider model.Provider
 		posts    []model.Post
 	}{
-		{model.ProviderLogHub, loghubPosts},
 		{model.ProviderZenn, zennPosts},
 		{model.ProviderAkuk, akukPosts},
 	}

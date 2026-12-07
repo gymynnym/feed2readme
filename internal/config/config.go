@@ -13,7 +13,6 @@ type config struct {
 }
 
 type feedConfig struct {
-	LogHub        []string `toml:"loghub"`
 	Zenn          []string `toml:"zenn"`
 	AkukLanguages []string `toml:"blog.akuk.in"`
 	Blog          struct {
