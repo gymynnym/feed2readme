@@ -38,7 +38,7 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("parse config %q: %w", path, err)
 	}
 
-	akukLanguages := append(raw.Feed.AkukLanguages, raw.Feed.Blog.Akuk.Languages...)
+	akukLanguages := orderedAkukLanguages(meta.Keys(), raw.Feed.AkukLanguages, raw.Feed.Blog.Akuk.Languages)
 	for _, language := range akukLanguages {
 		if model.ProviderAkuk.FeedURL(language) == "" {
 			return Config{}, fmt.Errorf("unsupported language code %q for feed.blog.akuk.in in config %q (allowed codes are ko, ja, and en)", language, path)
@@ -48,6 +48,34 @@ func Load(path string) (Config, error) {
 	return Config{
 		Feeds: orderedFeedSources(meta.Keys(), raw.Feed.Zenn, akukLanguages),
 	}, nil
+}
+
+func orderedAkukLanguages(keys []toml.Key, quoted, dotted []string) []string {
+	var raw []string
+	var addedQuoted, addedDotted bool
+
+	for _, key := range keys {
+		switch {
+		case !addedQuoted && len(key) == 2 && key[0] == "feed" && key[1] == "blog.akuk.in":
+			raw = append(raw, quoted...)
+			addedQuoted = true
+		case !addedDotted && len(key) == 4 && key[0] == "feed" && key[1] == "blog" && key[2] == "akuk" && key[3] == "in":
+			raw = append(raw, dotted...)
+			addedDotted = true
+		}
+	}
+
+	languages := make([]string, 0, len(raw))
+	seen := make(map[string]bool, len(raw))
+	for _, language := range raw {
+		if seen[language] {
+			continue
+		}
+		seen[language] = true
+		languages = append(languages, language)
+	}
+
+	return languages
 }
 
 func orderedFeedSources(keys []toml.Key, zennUsers, akukLanguages []string) []model.FeedSource {

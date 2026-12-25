@@ -74,7 +74,7 @@ zenn = ["username"]
 blog.akuk.in = ["ko"]
 ```
 
-Set usernames for `zenn`. For `blog.akuk.in`, choose from `ko`, `ja`, and `en`. For example, `ko` fetches posts from `https://blog.akuk.in/ko/feed`. If you select multiple languages, `feed2readme` combines their posts into one table and applies `-l` to the whole table. Tables are generated in the order the keys appear under `[feed]`.
+Set usernames for `zenn`. For `blog.akuk.in`, choose from `ko`, `ja`, and `en`. For example, `ko` fetches posts from `https://blog.akuk.in/ko/feed`. If you select multiple languages, `feed2readme` adds a column for each language in the order listed (`한국어`, `日本語`, `English`) and applies `-l` to the number of rows. Tables are generated in the order the keys appear under `[feed]`.
 
 ### Usage
 
@@ -102,7 +102,7 @@ Example Markdown output
 |:---|:---|
 |[Post title](https://zenn.dev/.../articles/...)|**`YYYY-MM-DD`**|
 
-|blog.akuk.in|date|
+|blog.akuk.in (한국어)|date|
 |:---|:---|
 |[Post title](https://blog.akuk.in/ko/posts/...)|**`YYYY-MM-DD`**|
 <!-- FEED END -->

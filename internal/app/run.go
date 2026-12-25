@@ -23,11 +23,7 @@ func Run(opts model.Options) error {
 
 	feeds := make([]model.Feed, 0, len(cfg.Feeds))
 	for _, source := range cfg.Feeds {
-		posts := feed.GetPosts(client, source.Provider, source.Identifiers, opts.Limit)
-		feeds = append(feeds, model.Feed{
-			Provider: source.Provider,
-			Posts:    posts,
-		})
+		feeds = append(feeds, feed.GetFeed(client, source, opts.Limit))
 	}
 	feedSection := markdown.BuildFeedSection(feeds)
 

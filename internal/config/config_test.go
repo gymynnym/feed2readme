@@ -64,13 +64,23 @@ zenn = ["alice"]
 		{
 			name: "quoted and dotted blog.akuk.in deduplicated at first occurrence",
 			content: `[feed]
-"blog.akuk.in" = ["ko"]
+"blog.akuk.in" = ["ko", "en"]
 zenn = ["alice"]
-blog.akuk.in = ["en"]
+blog.akuk.in = ["en", "ja"]
 `,
 			want: []model.FeedSource{
-				{Provider: model.ProviderAkuk, Identifiers: []string{"ko", "en"}},
+				{Provider: model.ProviderAkuk, Identifiers: []string{"ko", "en", "ja"}},
 				{Provider: model.ProviderZenn, Identifiers: []string{"alice"}},
+			},
+		},
+		{
+			name: "dotted blog.akuk.in before quoted preserves value order",
+			content: `[feed]
+blog.akuk.in = ["ja", "ko"]
+"blog.akuk.in" = ["en", "ko"]
+`,
+			want: []model.FeedSource{
+				{Provider: model.ProviderAkuk, Identifiers: []string{"ja", "ko", "en"}},
 			},
 		},
 	}

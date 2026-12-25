@@ -21,8 +21,8 @@ func BuildFeedSection(feeds []model.Feed) []string {
 	lines = append(lines, "## Latest Posts")
 
 	for _, feed := range feeds {
-		if len(feed.Posts) > 0 {
-			lines = append(lines, "", buildFeedTable(feed.Posts, feed.Provider))
+		if len(feed.Headers) > 0 && len(feed.Rows) > 0 {
+			lines = append(lines, "", buildFeedTable(feed))
 		}
 	}
 
@@ -30,19 +30,35 @@ func BuildFeedSection(feeds []model.Feed) []string {
 	return lines
 }
 
-func buildFeedTable(posts []model.Post, provider model.Provider) string {
-	lines := make([]string, 0, len(posts)+2)
+func buildFeedTable(feed model.Feed) string {
+	lines := make([]string, 0, len(feed.Rows)+2)
 
-	name := provider.String()
-	if language := provider.Language(); language != "" {
-		name = fmt.Sprintf("%s (%s)", name, language)
+	headerCells := make([]string, 0, len(feed.Headers)+1)
+	headerCells = append(headerCells, feed.Headers...)
+	headerCells = append(headerCells, "date")
+	lines = append(lines, "|"+strings.Join(headerCells, "|")+"|")
+
+	separators := make([]string, len(headerCells))
+	for i := range separators {
+		separators[i] = ":---"
 	}
-	lines = append(lines, fmt.Sprintf("|%s|date|", name))
-	lines = append(lines, "|:---|:---|")
+	lines = append(lines, "|"+strings.Join(separators, "|")+"|")
 
-	for _, post := range posts {
-		column := fmt.Sprintf("|[%s](%s)|**`%s`**|", post.Title, post.Link, post.PubDate.Format("2006-01-02"))
-		lines = append(lines, column)
+	for _, row := range feed.Rows {
+		cells := make([]string, 0, len(feed.Headers)+1)
+		for i := range feed.Headers {
+			var post *model.Post
+			if i < len(row.Posts) {
+				post = row.Posts[i]
+			}
+			if post != nil {
+				cells = append(cells, fmt.Sprintf("[%s](%s)", post.Title, post.Link))
+			} else {
+				cells = append(cells, "")
+			}
+		}
+		cells = append(cells, fmt.Sprintf("**`%s`**", row.PubDate.Format("2006-01-02")))
+		lines = append(lines, "|"+strings.Join(cells, "|")+"|")
 	}
 
 	return strings.Join(lines, "\n")

@@ -22,15 +22,29 @@ func (p Provider) FeedURL(identifier string) string {
 	return ""
 }
 
-func (p Provider) Language() string {
+func (p Provider) Language(identifier string) string {
 	switch p {
 	case ProviderZenn:
 		return "日本語"
 	case ProviderAkuk:
-		return ""
-	default:
-		return "unknown"
+		switch identifier {
+		case "ko":
+			return "한국어"
+		case "ja":
+			return "日本語"
+		case "en":
+			return "English"
+		}
 	}
+	return ""
+}
+
+func (p Provider) Heading(identifier string) string {
+	name := p.String()
+	if language := p.Language(identifier); language != "" {
+		return fmt.Sprintf("%s (%s)", name, language)
+	}
+	return name
 }
 
 func (p Provider) String() string {

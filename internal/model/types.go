@@ -13,9 +13,14 @@ type FeedSource struct {
 	Identifiers []string
 }
 
+type FeedRow struct {
+	Posts   []*Post
+	PubDate time.Time
+}
+
 type Feed struct {
-	Provider Provider
-	Posts    []Post
+	Headers []string
+	Rows    []FeedRow
 }
 
 type Options struct {
