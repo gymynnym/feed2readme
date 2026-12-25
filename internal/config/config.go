@@ -8,7 +8,11 @@ import (
 	"github.com/gymynnym/feed2readme/internal/model"
 )
 
-type config struct {
+type Config struct {
+	Feeds []model.FeedSource
+}
+
+type rawConfig struct {
 	Feed feedConfig `toml:"feed"`
 }
 
@@ -22,23 +26,71 @@ type feedConfig struct {
 	} `toml:"blog"`
 }
 
-func Load(path string) (config, error) {
+func Load(path string) (Config, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return config{}, fmt.Errorf("read config %q: %w", path, err)
+		return Config{}, fmt.Errorf("read config %q: %w", path, err)
 	}
 
-	cfg := config{}
-	if err := toml.Unmarshal(content, &cfg); err != nil {
-		return config{}, fmt.Errorf("parse config %q: %w", path, err)
+	raw := rawConfig{}
+	meta, err := toml.Decode(string(content), &raw)
+	if err != nil {
+		return Config{}, fmt.Errorf("parse config %q: %w", path, err)
 	}
 
-	cfg.Feed.AkukLanguages = append(cfg.Feed.AkukLanguages, cfg.Feed.Blog.Akuk.Languages...)
-	for _, language := range cfg.Feed.AkukLanguages {
+	akukLanguages := append(raw.Feed.AkukLanguages, raw.Feed.Blog.Akuk.Languages...)
+	for _, language := range akukLanguages {
 		if model.ProviderAkuk.FeedURL(language) == "" {
-			return config{}, fmt.Errorf("unsupported language code %q for feed.blog.akuk.in in config %q (allowed codes are ko, ja, and en)", language, path)
+			return Config{}, fmt.Errorf("unsupported language code %q for feed.blog.akuk.in in config %q (allowed codes are ko, ja, and en)", language, path)
 		}
 	}
 
-	return cfg, nil
+	return Config{
+		Feeds: orderedFeedSources(meta.Keys(), raw.Feed.Zenn, akukLanguages),
+	}, nil
+}
+
+func orderedFeedSources(keys []toml.Key, zennUsers, akukLanguages []string) []model.FeedSource {
+	sources := make([]model.FeedSource, 0, 2)
+	seen := make(map[model.Provider]bool, 2)
+
+	for _, key := range keys {
+		provider, ok := providerFromKey(key)
+		if !ok || seen[provider] {
+			continue
+		}
+		seen[provider] = true
+
+		switch provider {
+		case model.ProviderZenn:
+			sources = append(sources, model.FeedSource{
+				Provider:    model.ProviderZenn,
+				Identifiers: zennUsers,
+			})
+		case model.ProviderAkuk:
+			sources = append(sources, model.FeedSource{
+				Provider:    model.ProviderAkuk,
+				Identifiers: akukLanguages,
+			})
+		}
+	}
+
+	return sources
+}
+
+func providerFromKey(key toml.Key) (model.Provider, bool) {
+	if len(key) < 2 || key[0] != "feed" {
+		return 0, false
+	}
+
+	switch {
+	case len(key) == 2 && key[1] == "zenn":
+		return model.ProviderZenn, true
+	case len(key) == 2 && key[1] == "blog.akuk.in":
+		return model.ProviderAkuk, true
+	case len(key) == 4 && key[1] == "blog" && key[2] == "akuk" && key[3] == "in":
+		return model.ProviderAkuk, true
+	default:
+		return 0, false
+	}
 }

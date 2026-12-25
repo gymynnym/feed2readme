@@ -14,22 +14,15 @@ const (
 	feedEndMarker   = "<!-- FEED END -->"
 )
 
-func BuildFeedSection(zennPosts, akukPosts []model.Post) []string {
+func BuildFeedSection(feeds []model.Feed) []string {
 	lines := make([]string, 0, 32)
 	lines = append(lines, feedStartMarker)
 
 	lines = append(lines, "## Latest Posts")
 
-	feeds := []struct {
-		provider model.Provider
-		posts    []model.Post
-	}{
-		{model.ProviderZenn, zennPosts},
-		{model.ProviderAkuk, akukPosts},
-	}
 	for _, feed := range feeds {
-		if len(feed.posts) > 0 {
-			lines = append(lines, "", buildFeedTable(feed.posts, feed.provider))
+		if len(feed.Posts) > 0 {
+			lines = append(lines, "", buildFeedTable(feed.Posts, feed.Provider))
 		}
 	}
 

@@ -21,9 +21,15 @@ func Run(opts model.Options) error {
 
 	client := &http.Client{Timeout: 10 * time.Second}
 
-	zennPosts := feed.GetPosts(client, model.ProviderZenn, cfg.Feed.Zenn, opts.Limit)
-	akukPosts := feed.GetPosts(client, model.ProviderAkuk, cfg.Feed.AkukLanguages, opts.Limit)
-	feedSection := markdown.BuildFeedSection(zennPosts, akukPosts)
+	feeds := make([]model.Feed, 0, len(cfg.Feeds))
+	for _, source := range cfg.Feeds {
+		posts := feed.GetPosts(client, source.Provider, source.Identifiers, opts.Limit)
+		feeds = append(feeds, model.Feed{
+			Provider: source.Provider,
+			Posts:    posts,
+		})
+	}
+	feedSection := markdown.BuildFeedSection(feeds)
 
 	existingMarkdown, err := markdown.Read(opts.MarkdownPath)
 	if err != nil {
